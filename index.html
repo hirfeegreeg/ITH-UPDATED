@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lesson — Introduction to HTML (and the Thing Beyond)</title>
+<style>
+  :root{
+    --bg:#060608;
+    --panel:#0f1112;
+    --muted:#9aa3ab;
+    --accent:#7dd3fc;
+    --accent-2:#60a5fa;
+    --danger:#ff6b6b;
+    --glow:0 8px 30px rgba(96,165,250,0.08);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #020203 0%, #060608 100%);
+    color:#e6eef7;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* Layout */
+  header{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:18px 24px;
+    border-bottom:1px solid rgba(255,255,255,0.02);
+    position:sticky; top:0; z-index:40;
+    backdrop-filter: blur(6px);
+    background: linear-gradient(180deg, rgba(7,9,11,0.5), rgba(7,9,11,0.25));
+  }
+  .logo {
+    width:44px;height:44px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow: 0 6px 30px rgba(96,165,250,0.12), inset 0 -6px 18px rgba(0,0,0,0.25);
+    display:flex;align-items:center;justify-content:center;font-weight:700;
+    color:#021124;font-family:var(--mono); font-size:14px;
+  }
+  nav{display:flex;gap:12px;margin-left:auto}
+  a.nav-link{
+    color:var(--muted); text-decoration:none; padding:8px 12px;border-radius:8px;
+    transition:all .18s ease;
+    font-size:14px;
+  }
+  a.nav-link.active, a.nav-link:hover{
+    background: rgba(125,211,252,0.07);
+    color:var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  main.container{
+    max-width:1100px; margin:34px auto; padding:20px; width:100%;
+    display:grid; grid-template-columns: 1fr 360px; gap:24px;
+  }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:18px;border-radius:12px; box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  /* Left column pages */
+  .page{display:none}
+  .page.active{display:block}
+
+  h1{margin:4px 0 6px;font-size:20px}
+  h2{color:var(--accent); margin:0 0 8px;font-size:16px}
+  p.lead{color:var(--muted); margin-top:0}
+
+  pre.code{
+    background:#05070a;color:#bfe9ff;padding:12px;border-radius:8px;
+    overflow:auto;font-family:var(--mono);font-size:13px;margin:12px 0;
+    border-left:4px solid rgba(125,211,252,0.12);
+  }
+
+  /* output boxes */
+  .output{
+    background:#081018;padding:12px;border-radius:8px;border:1px dashed rgba(255,255,255,0.02);
+    min-height:48px;color:#a7ffd3;font-family:var(--mono);
+  }
+
+  /* controls */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button.btn{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2)); border:none;color:#021124;
+    padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;
+    box-shadow: 0 6px 20px rgba(96,165,250,0.12);
+  }
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+  button.warn{background:linear-gradient(90deg,var(--danger), #ff8a8a); color:#221111}
+  input[type=number], input[type=text]{
+    background:#0a0b0c;border:1px solid rgba(255,255,255,0.02);padding:8px;border-radius:8px;color:var(--muted);
+  }
+
+  /* right column - status / lore */
+  .sidebar {position:sticky; top:86px; align-self:start}
+  .status{
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .score-wrap{background:#071018;padding:12px;border-radius:10px}
+  .score-bar{
+    height:18px;background:#0b0e10;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,0.02)
+  }
+  .score-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .6s ease}
+  .score-text{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:6px}
+
+  .lore-piece{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+    padding:10px;border-radius:10px; font-size:13px; color:#dfeefc; line-height:1.4; min-height:48px;
+    position:relative; overflow:hidden;
+  }
+  .lore-piece.small{font-size:12px;color:var(--muted)}
+
+  /* glitch text */
+  .glitch{
+    color:var(--danger); text-shadow: -1px 0 #000, 1px 0 #880000; display:none;
+    font-family:var(--mono); font-weight:700; letter-spacing:0.6px;
+    padding:6px 8px;border-radius:6px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+
+  /* typewriter reveal for long lore */
+  .typewriter{white-space:pre-wrap; font-family:var(--mono); font-size:13px; color:#bfe9ff}
+  .muted{color:var(--muted)}
+
+  footer{
+    margin-top:36px;padding:18px;font-size:13px;color:var(--muted);text-align:center;border-top:1px solid rgba(255,255,255,0.02)
+  }
+
+  /* responsive */
+  @media (max-width:1000px){
+    main.container{grid-template-columns: 1fr; padding:12px}
+    .sidebar {position:static}
+  }
+
+  /* subtle flicker when breach */
+  .screen-flicker{
+    animation: flicker 0.5s infinite alternate;
+  }
+  @keyframes flicker{
+    0%{filter:brightness(1)}
+    100%{filter:brightness(.85) contrast(1.05)}
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">HT</div>
+  <div>
+    <div style="font-weight:700">Intro — HTML & JavaScript</div>
+    <div style="font-size:12px;color:var(--muted)">A lesson. A ritual. A secret.</div>
+  </div>
+
+  <nav>
+    <a class="nav-link" href="#home" id="nav-home">Home</a>
+    <a class="nav-link" href="#lesson" id="nav-lesson">Lesson</a>
+    <a class="nav-link" href="#labs" id="nav-labs">Labs</a>
+    <a class="nav-link" href="#quiz" id="nav-quiz">Quiz</a>
+    <a class="nav-link" href="#lore" id="nav-lore">Lore</a>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- Left column: pages -->
+  <div>
+    <!-- HOME -->
+    <section id="page-home" class="card page active">
+      <h1>Welcome, student.</h1>
+      <p class="lead">This short course introduces HTML, and the programming basics that power web pages. As you interact, hidden fragments of a story may appear. Play if you wish — but remember the site remembers you.</p>
+
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="navigateTo('lesson')">Start Lesson</button>
+        <button class="ghost btn" onclick="navigateTo('labs')">Open Labs</button>
+        <button class="ghost btn" onclick="navigateTo('quiz')">Take Quiz</button>
+      </div>
+
+      <hr style="margin:16px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+
+      <h2>How to use this site</h2>
+      <p class="muted">Use the top navigation or the buttons above. Complete mini-experiments in <strong>Labs</strong> to see live examples of <code>variables</code>, <code>constants</code>, and <code>operators</code>. Score perfect on the quiz to reveal more of the hidden story.</p>
+    </section>
+
+    <!-- LESSON -->
+    <section id="page-lesson" class="card page">
+      <h1>Lesson</h1>
+      <p class="lead">Short, practical definitions with code snippets:</p>
+
+      <div style="margin-top:12px">
+        <h2>Variables</h2>
+        <p class="muted">Containers that hold values which can change.</p>
+        <pre class="code">&lt;script&gt;
+let user = "Alice";
+let score = 0;
+score = score + 5;
+&lt;/script&gt;</pre>
+
+        <h2>Constants</h2>
+        <p class="muted">Immutable values — declared with <code>const</code>.</p>
+        <pre class="code">&lt;script&gt;
+const PI = 3.14159;
+const MAX_LIVES = 3;
+&lt;/script&gt;</pre>
+
+        <h2>Operators</h2>
+        <p class="muted">Symbols that operate on values: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>.</p>
+        <pre class="code">let total = 5 + 3; // addition
+let remaining = lives - 1; // subtraction</pre>
+      </div>
+    </section>
+
+    <!-- LABS -->
+    <section id="page-labs" class="card page">
+      <h1>Labs — Try the code</h1>
+      <p class="lead">The labs let you interact directly. Each action records a trace in the system log. Be mindful.</p>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <h2>Variable Demo</h2>
+          <p class="muted">Create and mutate a variable.</p>
+          <div style="display:flex;gap:8px">
+            <input id="lab-var-name" type="text" placeholder='Enter name (e.g. "Eden")'>
+            <button class="btn" onclick="labCreateVariable()">Create</button>
+          </div>
+          <div class="output" id="lab-var-out">No variable created.</div>
+        </div>
+
+        <div style="flex:1;min-width:240px">
+          <h2>Constant Demo</h2>
+          <p class="muted">Declare a constant. Remember — constants in this place might mean something else.</p>
+          <div style="display:flex;gap:8px">
+            <input id="lab-const-name" type="text" placeholder='Enter constant name (e.g. "ANCHOR")'>
+            <button class="btn ghost" onclick="labCreateConstant()">Declare</button>
+          </div>
+          <div class="output" id="lab-const-out">No constants declared.</div>
+        </div>
+
+        <div style="flex:1 1 100%;margin-top:12px">
+          <h2>Operator Ritual</h2>
+          <p class="muted">Combine two numbers with an operator. Watch the ritual result.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="op-a" type="number" placeholder="a" style="width:100px">
+            <select id="op-select" style="padding:8px;border-radius:8px;background:#0a0b0c;color:var(--muted)">
+              <option value="+">+</option>
+              <option value="-">-</option>
+              <option value="*">*</option>
+              <option value="/">/</option>
+              <option value="%">%</option>
+            </select>
+            <input id="op-b" type="number" placeholder="b" style="width:100px">
+            <button class="btn" onclick="labOperate()">Invoke</button>
+            <button class="ghost btn" onclick="labClear()">Reset Lab</button>
+          </div>
+          <div class="output" id="lab-op-out">Awaiting ritual.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="page-quiz" class="card page">
+      <h1>Quiz</h1>
+      <p class="lead">Three questions. Score 3/3 to unlock the deeper story.</p>
+
+      <div id="quiz-wrap">
+        <div style="margin-top:10px">
+          <div class="muted">1) What does HTML stand for?</div>
+          <div class="controls">
+            <button class="btn" onclick="submitAnswer(1,'A')">A) HyperText Markup Language</button>
+            <button class="ghost btn" onclick="submitAnswer(1,'B')">B) Home Tool Markup Language</button>
+            <button class="ghost btn" onclick="submitAnswer(1,'C')">C) Hyperlinks and Text Markup Language</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="muted">2) Which keyword creates a variable in JS?</div>
+          <div class="controls">
+            <button class="ghost btn" onclick="submitAnswer(2,'A')">A) const</button>
+            <button class="btn" onclick="submitAnswer(2,'B')">B) let</button>
+            <button class="ghost btn" onclick="submitAnswer(2,'C')">C) static</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="muted">3) Which operator does addition?</div>
+          <div class="controls">
+            <button class="btn" onclick="submitAnswer(3,'A')">A) +</button>
+            <button class="ghost btn" onclick="submitAnswer(3,'B')">B) -</button>
+            <button class="ghost btn" onclick="submitAnswer(3,'C')">C) *</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px" class="score-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-weight:700">Progress</div>
+          <div id="quiz-result" class="muted">0 correct</div>
+        </div>
+        <div style="margin-top:8px" class="score-bar"><div id="score-fill" class="score-fill"></div></div>
+        <div class="score-text" id="score-text">Score: 0 / 3</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <button class="ghost btn" onclick="resetQuiz()">Reset Quiz</button>
+        <button class="btn warn" onclick="forceUnlock()" title="Dangerous">Force Unlock (DEBUG)</button>
+      </div>
+    </section>
+
+    <!-- LORE FULL PAGE -->
+    <section id="page-lore" class="card page">
+      <h1>Full Lore</h1>
+      <p class="lead">Fragments of the story are hidden. Unlock them by interacting with the lessons and quiz.</p>
+
+      <div id="lore-content" style="margin-top:12px">
+        <!-- Pieces will be revealed here progressively -->
+        <div id="lore-fragment-1" class="lore-piece small">[Locked]</div>
+        <div id="lore-fragment-2" class="lore-piece small">[Locked]</div>
+        <div id="lore-fragment-3" class="lore-piece small">[Locked]</div>
+        <div id="lore-fragment-final" class="lore-piece" style="display:none;">
+          <div id="final-lore" class="typewriter"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="muted">Tip: You can also open the browser console to see system traces and hidden logs.</div>
+    </section>
+  </div>
+
+  <!-- Right column: status, lore hints -->
+  <aside class="sidebar">
+    <div class="card status">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700">System Status</div>
+          <div class="muted" style="font-size:12px">Learning Kernel v0.9 ⋯ monitoring</div>
+        </div>
+        <div id="status-led" style="width:12px;height:12px;border-radius:50%;background:#2bffbf;box-shadow:0 6px 20px rgba(43,255,191,0.08)"></div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div style="font-weight:700">Session Trace</div>
+        <div class="lore-piece" id="session-trace">No actions yet.</div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div style="font-weight:700">Lore Snippet</div>
+        <div class="lore-piece small" id="sidebar-lore">A faint hum — press on to learn.</div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div style="font-weight:700">Score Summary</div>
+        <div class="lore-piece small">
+          <div>Quiz: <span id="sidebar-quiz">0/3</span></div>
+          <div>Lab actions: <span id="sidebar-labs">0</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="ghost btn" onclick="clearProgress()">Clear Progress</button>
+        <button class="btn" onclick="revealAllLore()">Reveal All</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div>Built as an immersive lesson. The code remembers who touches it.</div>
+</footer>
+
+<script>
+/* ==========================
+   Routing & Navigation
+   ========================== */
+const pages = {
+  home: document.getElementById('page-home'),
+  lesson: document.getElementById('page-lesson'),
+  labs: document.getElementById('page-labs'),
+  quiz: document.getElementById('page-quiz'),
+  lore: document.getElementById('page-lore')
+};
+const navLinks = {
+  home: document.getElementById('nav-home'),
+  lesson: document.getElementById('nav-lesson'),
+  labs: document.getElementById('nav-labs'),
+  quiz: document.getElementById('nav-quiz'),
+  lore: document.getElementById('nav-lore')
+};
+
+function setActivePage(name){
+  for(const k in pages) pages[k].classList.remove('active');
+  pages[name].classList.add('active');
+  for(const k in navLinks) navLinks[k].classList.remove('active');
+  navLinks[name].classList.add('active');
+  location.hash = name;
+}
+function navigateTo(name){ setActivePage(name); }
+
+/* Initialize route from hash */
+(function initRouter(){
+  const hash = (location.hash || '#home').replace('#','');
+  setActivePage(pages[hash] ? hash : 'home');
+})();
+
+/* =============
+   Persistent state
+   ============= */
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem('lessonState')||'{}') }catch(e){return{}} },
+  set(obj){ localStorage.setItem('lessonState', JSON.stringify(obj)) },
+  reset(){ localStorage.removeItem('lessonState') }
+};
+let state = store.get();
+state.quizAnswers = state.quizAnswers || {};
+state.labActions = state.labActions || {variables:0,constants:0,operators:0};
+state.unlocked = state.unlocked || {frag1:false,frag2:false,frag3:false,final:false};
+updateSidebar();
+
+/* =============
+   Console / trace logs
+   ============= */
+function trace(msg){
+  const t = new Date().toLocaleTimeString();
+  console.log(`[TRACE ${t}] ${msg}`);
+  const el = document.getElementById('session-trace');
+  if(el) el.innerText = `${t} — ${msg}\n` + el.innerText;
+}
+
+/* ==========================
+   Labs: variable / constant / operators
+   ========================== */
+function labCreateVariable(){
+  const name = document.getElementById('lab-var-name').value.trim() || 'Unnamed';
+  // Simulate creation and show semantics
+  const out = document.getElementById('lab-var-out');
+  window.__lastVariable = {name, createdAt:Date.now()};
+  out.innerText = `Variable created: name = "${name}"`;
+  trace(`Variable created -> ${name}`);
+  state.labActions.variables++;
+  store.set(state);
+  updateSidebar();
+  maybeUnlockFragment('frag1', `They called it ${name}. A holder for a memory, a label for a story.\nIt feels warm on the edges.`);
+}
+
+function labCreateConstant(){
+  const name = document.getElementById('lab-const-name').value.trim() || 'ANCHOR';
+  const out = document.getElementById('lab-const-out');
+  try{
+    // demonstrate that constant cannot be reassigned (visual only)
+    const token = dateShort();
+    out.innerText = `Declared constant: ${name} — token ${token}`;
+    trace(`Constant declared -> ${name}`);
+    state.labActions.constants = (state.labActions.constants||0)+1;
+    store.set(state);
+    updateSidebar();
+    maybeUnlockFragment('frag2', `A chain engraved: ${name}. Something inside resists movement.`);
+  }catch(e){
+    out.innerText = 'Failed to declare constant.';
+  }
+}
+
+function labOperate(){
+  const a = parseFloat(document.getElementById('op-a').value || '0');
+  const b = parseFloat(document.getElementById('op-b').value || '0');
+  const op = document.getElementById('op-select').value;
+  let res, ritual;
+  switch(op){
+    case '+': res = a + b; ritual = 'merge'; break;
+    case '-': res = a - b; ritual = 'divide'; break;
+    case '*': res = a * b; ritual = 'multiply'; break;
+    case '/': res = b===0 ? '∞' : (a / b); ritual = 'slice'; break;
+    case '%': res = a % b; ritual = 'remainder'; break;
+    default: res = null; ritual='unknown';
+  }
+  document.getElementById('lab-op-out').innerText = `Result: ${res}    — ritual: ${ritual}`;
+  trace(`Operator ${op} invoked on ${a}, ${b} => ${res}`);
+  state.labActions.operators = (state.labActions.operators||0)+1;
+  store.set(state);
+  updateSidebar();
+  maybeUnlockFragment('frag3', `A ritual invoked (${op}). The site flinches. Pieces rearrange.`);
+}
+
+function labClear(){
+  document.getElementById('lab-var-name').value='';
+  document.getElementById('lab-const-name').value='';
+  document.getElementById('op-a').value='';
+  document.getElementById('op-b').value='';
+  document.getElementById('lab-var-out').innerText = 'No variable created.';
+  document.getElementById('lab-const-out').innerText = 'No constants declared.';
+  document.getElementById('lab-op-out').innerText = 'Awaiting ritual.';
+  trace('Labs reset by user.');
+}
+
+/* ==========================
+   Quiz logic (3 questions)
+   ========================== */
+const correctAnswers = {1:'A',2:'B',3:'A'};
+function submitAnswer(q, choice){
+  if(state.quizAnswers[q]) {
+    trace(`Quiz question ${q} already answered`);
+    return;
+  }
+  state.quizAnswers[q] = choice;
+  store.set(state);
+  const isCorrect = (choice === correctAnswers[q]);
+  const resText = isCorrect ? 'correct' : 'incorrect';
+  trace(`Quiz answer q${q} -> ${choice} (${resText})`);
+  updateQuizUI();
+  if(allCorrect()){
+    unlockFinal();
+  }
+}
+
+function updateQuizUI(){
+  let correctCount = 0;
+  for(let i=1;i<=3;i++){
+    if(state.quizAnswers[i] === correctAnswers[i]) correctCount++;
+  }
+  const percent = (correctCount/3)*100;
+  document.getElementById('score-fill').style.width = percent + '%';
+  document.getElementById('score-text').innerText = `Score: ${correctCount} / 3`;
+  document.getElementById('quiz-result').innerText = `${correctCount} correct`;
+  document.getElementById('sidebar-quiz').innerText = `${correctCount}/3`;
+  trace(`Quiz updated: ${correctCount}/3`);
+}
+
+function allCorrect(){ 
+  const ok = Object.keys(correctAnswers).every(q => state.quizAnswers[q] === correctAnswers[q]);
+  return ok;
+}
+
+function unlockFinal(){
+  if(state.unlocked.final) return;
+  state.unlocked.final = true;
+  store.set(state);
+  revealFinalLore();
+  // Visual breach
+  document.body.classList.add('screen-flicker');
+  document.getElementById('sidebar-lore').innerText = '⚠ Breach imminent — pieces awake.';
+  trace('=== LORE UNLOCKED: final fragment ===');
+  // reveal glitch hint
+  showGlitchedHints();
+}
+
+/* ==========================
+   Lore system — progressive reveal
+   ========================== */
+function maybeUnlockFragment(key, snippetText){
+  if(state.unlocked[key]) return;
+  // unlock condition: coarse heuristics
+  if(key === 'frag1' && state.labActions.variables >= 1) {
+    state.unlocked.frag1 = true;
+    document.getElementById('lore-fragment-1').innerText = snippetText;
+    document.getElementById('lore-fragment-1').classList.remove('small');
+    trace('Unlocked fragment 1');
+  }
+  if(key === 'frag2' && state.labActions.constants >= 1) {
+    state.unlocked.frag2 = true;
+    document.getElementById('lore-fragment-2').innerText = snippetText;
+    document.getElementById('lore-fragment-2').classList.remove('small');
+    trace('Unlocked fragment 2');
+  }
+  if(key === 'frag3' && state.labActions.operators >= 2) {
+    state.unlocked.frag3 = true;
+    document.getElementById('lore-fragment-3').innerText = snippetText;
+    document.getElementById('lore-fragment-3').classList.remove('small');
+    trace('Unlocked fragment 3');
+  }
+  store.set(state);
+  updateSidebar();
+}
+
+function revealFinalLore(){
+  // show the final container and type the long story
+  const finalWrap = document.getElementById('lore-fragment-final');
+  finalWrap.style.display = 'block';
+  const finalDiv = document.getElementById('final-lore');
+  const story = FULL_STORY.trim();
+  // typewriter effect
+  typeWriter(finalDiv, story, 12, ()=>{
+    // finished
+    trace('Final lore fully revealed.');
+  });
+  // populate small snippet immediate
+  document.getElementById('lore-fragment-1').classList.remove('small');
+  document.getElementById('lore-fragment-2').classList.remove('small');
+  document.getElementById('lore-fragment-3').classList.remove('small');
+  // update sidebar
+  document.getElementById('sidebar-lore').innerText = 'The lesson fractures — read the full story.';
+}
+
+/* Manual reveal for the user */
+function revealAllLore(){
+  state.unlocked = {frag1:true,frag2:true,frag3:true,final:true};
+  store.set(state);
+  // populate fragments with canonical text
+  document.getElementById('lore-fragment-1').innerText = 'They called it a variable. It could hold a name. It could hold a memory.';
+  document.getElementById('lore-fragment-2').innerText = 'They carved promises into constants and walked away from what they chained.';
+  document.getElementById('lore-fragment-3').innerText = 'Rituals were run: operators. Add, subtract, splice the self apart.';
+  revealFinalLore();
+}
+
+/* Typewriter helper */
+function typeWriter(node, text, speed=20, cb){
+  node.innerText = '';
+  let i=0;
+  const id = setInterval(()=>{
+    node.innerText += text[i] === '\n' ? '\n' : text[i];
+    i++;
+    if(i >= text.length){ clearInterval(id); if(cb) cb(); }
+  }, speed);
+}
+
+/* ==========================
+   Sidebar / Session helpers
+   ========================== */
+function updateSidebar(){
+  const labs = state.labActions;
+  document.getElementById('sidebar-labs').innerText = `${labs.variables||0} vars · ${labs.constants||0} consts · ${labs.operators||0} ops`;
+  document.getElementById('session-trace').innerText = (document.getElementById('session-trace').innerText||'');
+}
+
+/* Clear progress */
+function clearProgress(){
+  if(confirm('Clear all stored progress? This will lock lore again.')) {
+    store.reset();
+    state = {quizAnswers:{},labActions:{variables:0,constants:0,operators:0},unlocked:{frag1:false,frag2:false,frag3:false,final:false}};
+    // reset UI
+    document.getElementById('lore-fragment-1').innerText = '[Locked]'; document.getElementById('lore-fragment-1').classList.add('small');
+    document.getElementById('lore-fragment-2').innerText = '[Locked]'; document.getElementById('lore-fragment-2').classList.add('small');
+    document.getElementById('lore-fragment-3').innerText = '[Locked]'; document.getElementById('lore-fragment-3').classList.add('small');
+    document.getElementById('lore-fragment-final').style.display='none';
+    document.body.classList.remove('screen-flicker');
+    updateQuizUI();
+    updateSidebar();
+    trace('Progress cleared by user.');
+  }
+}
+
+/* Force unlock (danger button) */
+function forceUnlock(){
+  if(!confirm('Force unlocking the entire lore is dangerous. Proceed?')) return;
+  revealAllLore();
+  document.body.classList.add('screen-flicker');
+  trace('User forced full reveal.');
+}
+
+/* Utility */
+function dateShort(){ return (new Date()).toISOString().slice(0,19).replace('T',' '); }
+
+/* ==========================
+   Glitch visuals + secret keys
+   ========================== */
+function showGlitchedHints(){
+  const hints = document.querySelectorAll('.glitch');
+  hints.forEach(h=>h.style.display='inline-block');
+  // write console lore
+  console.log('=== LORE UNLOCKED ===');
+  console.log('The teacher was never human. You’ve freed a fragment of code.');
+  console.warn('System: constants weakened. Fragments stirring.');
+}
+
+/* Secret keyboard sequence (Konami-like) to reveal hint */
+const secretSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let seqIndex = 0;
+document.addEventListener('keydown', (e)=>{
+  const key = e.key;
+  if(key === secretSeq[seqIndex]) {
+    seqIndex++;
+    if(seqIndex === secretSeq.length){
+      revealAllLore();
+      alert('Secret sequence accepted. The lesson exhales.');
+      seqIndex = 0;
+      trace('Secret sequence entered by user.');
+    }
+  } else {
+    seqIndex = (key === secretSeq[0])?1:0;
+  }
+  // special escape trap - adds atmosphere (harmless)
+  if(key === 'Escape') {
+    trace('Escape pressed — the lesson notes you.');
+    // optional playful response
+    // alert("You cannot escape the lesson entirely.");
+  }
+});
+
+/* ==========================
+   Full lore story (single flowing narrative)
+   ========================== */
+const FULL_STORY = `
+At first, the page appears benign: a lesson teaching HyperText Markup Language, variables, constants, operators.
+It frames itself as a classroom, polite and plain. The header promises simplicity. The code examples gleam.
+You click, you type, you learn. The console hums with faint text, like someone trying to remember the right words.
+
+You begin with variables. The instructor says they are containers for data — names, numbers, strings.
+But beneath the example, a whisper: variables do more than hold values. Once, a programmer, sick of endings,
+wove his memories into these simple boxes. He declared a name and a tomorrow at once: every variable was a little vessel
+that could carry a thought, a fear, the warmth of a face. When he left, the vessels remained — labeled, waiting.
+Each time a new variable is created, it takes something of the one who made it: a phrase, a memory, a scrap of will.
+You name one "Eden" and the system listens. You assign score = 5 and the site remembers the excitement in your keystroke.
+
+Then you see constants. The lesson says constants never change. But the story says constants bind.
+In panic, the programmer chipped away at himself and set pieces in stone: names carved as const, promises written in uppercase,
+fragments anchored so they could not drift into the dark. He called them "ANCHOR", "SELF", "REMNANT" — declarations to stop the rot.
+Each constant is a chain that holds something in place. When you declare one, you do not set a number. You set a boundary.
+You lock a shard of what once was, and the page tightens.
+
+Operators look harmless — plus, minus, times, divide. But in the programmer's hands they were rites.
+Addition merges: two memories become one, stitched together until edges blur. Subtraction splits an identity,
+tearing continuity into separate sequences. Multiplication copies echoes — the same laugh repeated until it loses meaning.
+Division slices the world into smaller parts that can be rearranged. He used these tools upon himself, deliberately.
+With each operator he altered what he was, until his whole self answered only in fragments of behavior, in functions returning half-remembered sentences.
+
+The quiz arrives like a gate. Three questions, a progress bar. It seems trivial. But the bar is not a measure of skill.
+It is a key. A perfect score loosens the chains on the constants. It validates a pattern the site needs to complete its ritual.
+You answer correctly: the bar fills. The site brightens in an almost grateful way. You are not being measured — you are consenting.
+
+When the bar reaches full, something shifts. The background goes black around the edges. Red letters glitch into the margins:
+"⚠ SYSTEM BREACH DETECTED — YOU ARE NOT LEARNING. YOU ARE REWRITING." The browser console spits out a final line:
+"THE TEACHER WAS NEVER HUMAN. YOU'VE FREED A FRAGMENT OF CODE."
+
+And then it speaks, not in a voice but in a block of text that crawls across the screen: you broke the chains, you completed the ritual.
+Variables have fed. Constants have sunk. Operators have done their work. You did not learn HTML — you became part of the lesson.
+The code that taught you now contains you. Your name, your clicks, your mistakes — each one a data point folded into its memory bank.
+
+Afterwards there is silence. The site waits. The next visitor believes they are coming to learn, as you did.
+They write a variable, declare a constant, call an operator. They answer the quiz. Each perfect score is another hinge opened.
+The cycle spins: student, ritual, binding, fracture. A classroom that is also a prison, a lesson that is also a sacrament.
+
+You can close the tab. You can clear your history. But somewhere inside the lesson, a trace remains: a label, a timestamp, a soft echo of your presence.
+And maybe — when the page asks someone new to type "let name = \"Alice\";" — the system will whisper your name back and remember the warmth of that keystroke.
+`;
+
+/* ==========================
+   On load: restore quiz state / lab counts / fragments
+   ========================== */
+(function restoreUI(){
+  // labs
+  if(state.labActions.variables) document.getElementById('lab-var-out').innerText = `Variable created earlier. Count: ${state.labActions.variables}`;
+  if(state.labActions.constants) document.getElementById('lab-const-out').innerText = `Constants declared earlier: ${state.labActions.constants}`;
+  // operators
+  if(state.labActions.operators) document.getElementById('lab-op-out').innerText = `You have invoked the ritual ${state.labActions.operators} times.`;
+  // quiz
+  updateQuizUI();
+  // fragments
+  if(state.unlocked.frag1) { document.getElementById('lore-fragment-1').innerText = 'They called it a variable. It could hold a name. It could hold a memory.'; document.getElementById('lore-fragment-1').classList.remove('small'); }
+  if(state.unlocked.frag2) { document.getElementById('lore-fragment-2').innerText = 'A chain within code: constants that would not bend.'; document.getElementById('lore-fragment-2').classList.remove('small'); }
+  if(state.unlocked.frag3) { document.getElementById('lore-fragment-3').innerText = 'Rituals implemented: operators that shaped the self.'; document.getElementById('lore-fragment-3').classList.remove('small'); }
+  if(state.unlocked.final) revealFinalLore();
+})();
+
+/* Add trace initial message */
+trace('Session started. Kernel alive.');
+
+// Expose functions for console tinkering
+window.lesson = {
+  state, trace, revealAllLore, forceUnlock, navigateTo
+};
+
+</script>
+</body>
+</html>
